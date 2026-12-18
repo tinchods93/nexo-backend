@@ -87,5 +87,13 @@ alter table public.actividad enable row level security;
 alter table public.salones enable row level security;
 alter table public.catalogo enable row level security;
 
+-- Los proyectos nuevos de Supabase ya no dan permisos automáticos sobre public a los roles de la API.
+-- Solo service_role (el servidor) los recibe; anon y authenticated siguen sin acceso.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to service_role;
+alter default privileges in schema public grant usage, select on sequences to service_role;
+
 -- Para habilitar a alguien (en minúsculas):
 -- insert into public.usuarios_habilitados (email, es_admin) values ('vos@gmail.com', true);

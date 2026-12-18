@@ -1,0 +1,11 @@
+node_modules/
+*.log
+
+# Secretos: los .env de cada entorno no se suben (la plantilla es .env.ejemplo)
+.env
+.env.*
+!.env.ejemplo
+
+# Estado local de la CLI de Supabase, si se usa
+supabase/.branches/
+supabase/.temp/

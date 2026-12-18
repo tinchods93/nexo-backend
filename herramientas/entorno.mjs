@@ -94,10 +94,15 @@ export async function migrar(db, locales, aviso = console.log) {
 export function cambiosDeAuth(actual, env) {
   const host = (env.NEXO_PUBLIC_HOST || '').replace(/^https?:\/\//, '').replace(/\/+$/, '')
   if (!host) throw new Error('Falta NEXO_PUBLIC_HOST en el archivo del entorno (por ejemplo oficina.midominio.com).')
-  const sitio = `https://${host}/`
+  // localhost o 127.0.0.1: la oficina corre en la PC por http (develop). Se agregan las dos formas de la dirección local.
+  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)
+  const puerto = host.includes(':') ? ':' + host.split(':')[1] : ''
+  const hosts = local ? [`127.0.0.1${puerto}`, `localhost${puerto}`] : [host]
+  const esquema = local ? 'http' : 'https'
+  const sitio = `${esquema}://${hosts[0]}/`
   const quiero = {site_url: sitio}
   const lista = new Set((actual.uri_allow_list || '').split(',').map(s => s.trim()).filter(Boolean))
-  for (const u of [sitio, `https://${host}/admin`]) lista.add(u)
+  for (const h of hosts) for (const u of [`${esquema}://${h}/`, `${esquema}://${h}/admin`]) lista.add(u)
   quiero.uri_allow_list = [...lista].join(',')
   if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
     quiero.external_google_enabled = true

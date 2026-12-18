@@ -43,6 +43,12 @@ Las migraciones ya subidas no se cambian nunca. Un cambio de la base es:
 
 Lo aplicado queda en `supabase_migrations.schema_migrations`, la misma tabla que usa la CLI de Supabase. La primera migración es idempotente, así que sirve también en una base donde ya se corrió `schema.sql` a mano.
 
+## Puestos persistentes
+
+Aplicá la migración `20261218195500_puestos_persistentes.sql` antes de iniciar la versión con puestos. `puestos` conserva el diseño por cuenta, incluso al liberar la reserva. Un puesto se identifica por salón y casilla. Los números antiguos de `perfiles.desk` carecen de salón y requieren una asignación inicial desde el constructor.
+
+El servidor usa `guardar_oficina` con la clave de servicio. La función actualiza juntos el plano y los puestos afectados. Si se envía un plano, tiene que ser el conjunto completo de salones. Para guardar únicamente un diseño se pasa `null` en planos. El navegador no recibe acceso directo.
+
 ## Ramas
 
 - `integration` es develop: ahí se junta y se prueba lo terminado.

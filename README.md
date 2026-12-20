@@ -1,5 +1,7 @@
 # Nexo · backend
 
+**Rama Phaser 4** · La migración `20261220043000_revision_oficina.sql` reemplaza la función transaccional de guardado y compara la revisión global del plano. `npm ci` y `npm test` ensayan tanto el esquema completo como la secuencia de migraciones en PostgreSQL embebido (PGlite), sin credenciales. La ejecución de las pruebas no aplica cambios a Supabase. Antes de habilitar escrituras en develop, preparar una copia del plano y las reservas, revisar asignaciones ambiguas con `reconcile` de la app y coordinar el cambio de servidor. Después de la primera escritura con revisión, el escritor anterior queda bloqueado para planos.
+
 La base de datos de Nexo Equipo: el esquema de Supabase, sus migraciones y la herramienta que las sube. La oficina (servidor y cliente) está en el repo `nexo`.
 
 **No hay base local:** cada entorno es un proyecto de Supabase en la nube (develop para probar y, más adelante, producción). Desde acá se le aplican los cambios con la API de administración de Supabase, sin pasar por el panel.

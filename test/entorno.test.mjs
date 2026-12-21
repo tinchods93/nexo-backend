@@ -56,4 +56,7 @@ test('cambiosDeAuth suma las URLs del dominio y Google solo si están las dos cl
   const g = cambiosDeAuth({...actual, ...c}, {NEXO_PUBLIC_HOST: 'oficina.x.com', GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 's'})
   assert.deepEqual(Object.keys(g).sort(), ['external_google_client_id', 'external_google_enabled', 'external_google_secret'])
   assert.throws(() => cambiosDeAuth(actual, {}), /NEXO_PUBLIC_HOST/)
+  const local = cambiosDeAuth({site_url: 'https://oficina.x.com/', uri_allow_list: ''}, {NEXO_PUBLIC_HOST: 'localhost:4780'})
+  assert.equal(local.site_url, 'http://127.0.0.1:4780/')
+  assert.equal(local.uri_allow_list, 'http://127.0.0.1:4780/,http://127.0.0.1:4780/admin,http://localhost:4780/,http://localhost:4780/admin')
 })

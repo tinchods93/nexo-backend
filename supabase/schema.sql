@@ -113,10 +113,23 @@ grant select, insert, update on public.puestos to service_role;
 
 -- Publicar el plano y trasladar las reservas es una sola transacción.
 -- La unicidad se valida al final para poder correr dos puestos contiguos.
+-- El JSON del salón controla los espacios, incluso en una oficina sin muebles.
+-- puestos sigue siendo una proyección opcional del primer escritorio físico.
+-- El cliente anterior puede escribir hasta la primera publicación con epoch.
 create or replace function public.guardar_oficina(planos jsonb, reservas jsonb)
-returns void language plpgsql security invoker set search_path = '' as $
+returns void language plpgsql security invoker set search_path = '' as $$
+declare
+  current_epoch bigint;
 begin
   if planos is not null then
+    lock table public.salones in share row exclusive mode;
+    select coalesce((datos ->> 'epoch')::bigint,0) into current_epoch
+      from public.salones where id = 0;
+    current_epoch := coalesce(current_epoch,0);
+    if (current_epoch > 0 or (planos -> '0') ? 'epoch')
+       and (planos #>> '{0,epoch}')::bigint is distinct from current_epoch + 1 then
+      raise exception 'Revisión de oficina obsoleta' using errcode='40001';
+    end if;
     if not (planos ? '0' and planos ? '1') then
       raise exception 'Faltan salones iniciales';
     end if;
@@ -131,7 +144,7 @@ begin
     on conflict (user_id) do update set salon = excluded.salon, casilla = excluded.casilla,
       diseno = excluded.diseno, actualizado = excluded.actualizado;
 end;
-$;
+$$;
 revoke all on function public.guardar_oficina(jsonb,jsonb) from public, anon, authenticated;
 grant execute on function public.guardar_oficina(jsonb,jsonb) to service_role;
 
